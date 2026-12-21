@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "task": "Change checkout label to Amount due and preserve the 250-cent fee",
+  "task_source": "text",
+  "allowed_paths": [
+    "src/billing/checkout.py"
+  ],
+  "base_commit": "5d6e87e5673bca0c9d1375899a4680ffd1c16b79",
+  "created_at": "2026-12-21T13:01:41.702085+00:00",
+  "contract_id": "bcf7284da126",
+  "approved_by": null,
+  "expires_at": "2026-12-28T13:01:41.702231+00:00",
+  "repo": "manumarri-sudo/notari-080-team-trial-20261221"
+}
