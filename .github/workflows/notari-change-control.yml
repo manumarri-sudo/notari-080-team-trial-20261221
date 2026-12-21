@@ -1,0 +1,43 @@
+name: notari-change-control
+# Gate every PR against the signed perimeter and publish a Change Passport.
+#
+# WHY pull_request_target: the 'pull_request' event runs the PR's version of
+# the workflow, so an agent can remove this step entirely. pull_request_target
+# runs from the base branch, immune to PR modifications.
+#
+# WHY path: _pr_checkout + checkout-path: the PR is checked out into a DATA-ONLY
+# subdirectory. No trusted Python process uses it as cwd or sys.path, so a
+# candidate pip.py / sitecustomize.py / json.py cannot shadow trusted imports.
+# The Action installs Notari in isolated mode (python -I) and reads the checkout
+# only via git. persist-credentials: false keeps the write token out of that tree.
+on:
+  pull_request_target:
+    branches: ["main"]
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  change-control:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          path: _pr_checkout
+          persist-credentials: false
+          # Notari reads the candidate checkout as data.
+          allow-unsafe-pr-checkout: true
+      - uses: manumarri-sudo/notari@59c87e5ae55f356c5b0e23a324d62876e4cddf4b  # v0, SHA-pinned; bump on release
+        with:
+          mode: "boundary"
+          install-from-source: "true" # Prerelease fixture
+          strict: "true"
+          block-on-review: "true"
+          head: ${{ github.event.pull_request.head.sha }}
+          head-sha: ${{ github.event.pull_request.head.sha }}
+          checkout-path: _pr_checkout
+          passport-dir: .notari
+          gate-key: ${{ secrets.NOTARI_GATE_KEY }}
+          gate-pubkeys: ${{ vars.NOTARI_GATE_PUBKEYS }}
+          approver-pubkeys: ${{ secrets.NOTARI_APPROVER_PUBKEYS }}
