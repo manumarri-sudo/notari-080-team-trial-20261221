@@ -1,1 +1,0 @@
-Checkout wording review note.
